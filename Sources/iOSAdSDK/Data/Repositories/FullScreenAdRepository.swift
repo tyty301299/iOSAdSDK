@@ -1,0 +1,34 @@
+import Foundation
+
+/// Data layer implementation of LoadFullScreenAdUseCaseProtocol. Validates config/placement/consent and loads via mock loader.
+final class FullScreenAdRepository: LoadFullScreenAdUseCaseProtocol {
+
+    private let loader: MockFullScreenLoader
+
+    init(loader: MockFullScreenLoader = .shared) {
+        self.loader = loader
+    }
+
+    func execute(
+        placementId: String,
+        completion: @escaping (Result<DisplayAdPayload, SDKAdError>) -> Void
+    ) {
+        if let error = ConfigValidator.validate(placementId: placementId) {
+            DispatchQueue.main.async { completion(.failure(error)) }
+            return
+        }
+        loader.load(placementId: placementId) { result in
+            let mapped = result.map { Self.mapToDomain($0) }
+            DispatchQueue.main.async { completion(mapped) }
+        }
+    }
+
+    private static func mapToDomain(_ payload: MockAdPayload) -> DisplayAdPayload {
+        DisplayAdPayload(
+            imageURL: payload.imageURL,
+            clickURL: payload.clickURL,
+            width: payload.width,
+            height: payload.height
+        )
+    }
+}

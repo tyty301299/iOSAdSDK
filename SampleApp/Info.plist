@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<!-- AdMob: key test (Google test IDs). Production: thay bằng App ID / Ad Unit ID thật từ https://admob.google.com -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<key>AdMobBannerUnitId</key>
+	<string>ca-app-pub-3940256099942544/6300978111</string>
+	<key>AdMobInterstitialUnitId</key>
+	<string>ca-app-pub-3940256099942544/1033173712</string>
+	<key>AdMobRewardedUnitId</key>
+	<string>ca-app-pub-3940256099942544/5224354917</string>
+	<key>AdMobRewardedInterstitialUnitId</key>
+	<string>ca-app-pub-3940256099942544/6978759866</string>
+	<key>AdMobAppOpenUnitId</key>
+	<string>ca-app-pub-3940256099942544/5575463023</string>
+	<key>AdMobNativeUnitId</key>
+	<string>ca-app-pub-3940256099942544/3986624511</string>
+	<key>AdMobMrecUnitId</key>
+	<string>ca-app-pub-3940256099942544/6300978111</string>
+	<key>AdMobNativeBannerUnitId</key>
+	<string>ca-app-pub-3940256099942544/3986624511</string>
+	<key>AdMobInStreamVideoUnitId</key>
+	<string>ca-app-pub-3940256099942544/2521693316</string>
+	<key>AdMobPlayableUnitId</key>
+	<string>ca-app-pub-3940256099942544/6300978111</string>
+</dict>
+</plist>
