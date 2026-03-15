@@ -49,7 +49,7 @@ Nếu tạo project mới, Xcode thường đã có Scene Delegate; chỉ cần 
 
 - Chọn simulator (ví dụ **iPhone 15**, **iPhone 16**).
 - **⌘B** (Build), sau đó **⌘R** (Run).
-- App hiện danh sách **12 định dạng quảng cáo**; chạm từng mục để load và xem quảng cáo mẫu.
+- App hiện danh sách **12 định dạng quảng cáo**; chạm từng mục để load và xem quảng cáo mẫu. Màn Interstitial dùng API theo protocol (`InterstitialAdProtocol`, `SDK.makeInterstitialAd()`).
 
 ---
 

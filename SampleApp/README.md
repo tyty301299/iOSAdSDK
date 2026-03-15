@@ -48,7 +48,7 @@ This folder contains the **source code only** for an iOS app that demonstrates a
 - **appId:** Any non-empty string (e.g. `"sample-app-id"`). Used only for config validation.
 - **placementIds:** The list of placement IDs your app will request. The sample app uses the IDs in the table below.
 
-Once these are set in `SDK.configure(...)` and the call succeeds, mock ads will load and show (Banner, Interstitial, Rewarded, etc.).  
+Once these are set in `SDK.configure(...)` and the call succeeds, mock ads will load and show (Banner, Interstitial, Rewarded, etc.). The sample uses the **protocol-based API** for Interstitial (`InterstitialAdProtocol`, `SDK.makeInterstitialAd()`).  
 To use **real AdMob keys** and show real ads: see **[REAL_ADS_SETUP.md](REAL_ADS_SETUP.md)** (get keys, add to Info.plist, add Google Mobile Ads SDK).
 
 ## Placement IDs

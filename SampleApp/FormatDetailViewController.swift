@@ -20,8 +20,8 @@ final class FormatDetailViewController: UIViewController {
     private var gadInterstitialAd: GADInterstitialAd?
     private var gadRewardedAd: GADRewardedAd?
 
-    // Full-screen / native ad instances
-    private var interstitialAd: InterstitialAd?
+    // Full-screen / native ad instances (dùng protocol để chỉ phụ thuộc abstraction)
+    private var interstitialAd: InterstitialAdProtocol?
     private var appOpenAd: AppOpenAd?
     private var rewardedAd: RewardedAd?
     private var rewardedInterstitialAd: RewardedInterstitialAd?
@@ -144,7 +144,7 @@ final class FormatDetailViewController: UIViewController {
             scroll.isHidden = false
         case .interstitial:
             if !(RealAdKeys.hasRealKeys && RealAdKeys.interstitialUnitId != nil) {
-                let ad = InterstitialAd()
+                let ad = SDK.makeInterstitialAd()
                 ad.delegate = self
                 interstitialAd = ad
             }
@@ -349,18 +349,18 @@ extension FormatDetailViewController: DisplayAdDelegate {
     }
 }
 
-// MARK: - InterstitialAdDelegate
+// MARK: - InterstitialAdDelegate (tham số ad: InterstitialAdProtocol)
 extension FormatDetailViewController: InterstitialAdDelegate {
-    func interstitialAdDidLoad(_ ad: InterstitialAd) {
+    func interstitialAdDidLoad(_ ad: InterstitialAdProtocol) {
         setStatus("Interstitial loaded. Showing…")
         ad.show(from: self)
     }
-    func interstitialAd(_ ad: InterstitialAd, didFailWithError error: SDKAdError) {
+    func interstitialAd(_ ad: InterstitialAdProtocol, didFailWithError error: SDKAdError) {
         setStatus("Interstitial failed: \(error).")
     }
-    func interstitialAdDidShow(_ ad: InterstitialAd) { setStatus("Interstitial shown.") }
-    func interstitialAdDidDismiss(_ ad: InterstitialAd) { setStatus("Interstitial dismissed.") }
-    func interstitialAdDidReceiveClick(_ ad: InterstitialAd) {}
+    func interstitialAdDidShow(_ ad: InterstitialAdProtocol) { setStatus("Interstitial shown.") }
+    func interstitialAdDidDismiss(_ ad: InterstitialAdProtocol) { setStatus("Interstitial dismissed.") }
+    func interstitialAdDidReceiveClick(_ ad: InterstitialAdProtocol) {}
 }
 
 // MARK: - AppOpenAdDelegate

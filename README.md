@@ -14,7 +14,7 @@ Integrate via **Swift Package Manager**. CocoaPods and XCFramework support are p
 | MREC | [Phase 2](#phase-2--mrec-adaptive-sticky) | `MRECAdView`, `DisplayAdDelegate` |
 | Adaptive | [Phase 2](#phase-2--mrec-adaptive-sticky) | `AdaptiveBannerAdView` |
 | Sticky | [Phase 2](#phase-2--mrec-adaptive-sticky) | `StickyBannerAdView`, `StickyPosition` |
-| Interstitial | [Phase 3](#phase-3--interstitial--app-open) | `InterstitialAd`, `InterstitialAdDelegate` |
+| Interstitial | [Phase 3](#phase-3--interstitial--app-open) | `InterstitialAdProtocol`, `SDK.makeInterstitialAd()`, `InterstitialAdDelegate`, `LoadOptions`, `ShowOptions` |
 | App Open | [Phase 3](#phase-3--interstitial--app-open) | `AppOpenAd.shared`, `AppOpenAdDelegate` |
 | Rewarded | [Phase 4](#phase-4--rewarded--rewarded-interstitial) | `RewardedAd`, `RewardedAdDelegate`, `Reward` |
 | Rewarded Interstitial | [Phase 4](#phase-4--rewarded--rewarded-interstitial) | `RewardedInterstitialAd`, `RewardedInterstitialAdDelegate` |
@@ -179,17 +179,18 @@ Full-screen ads: **Interstitial** (shown on demand) and **App Open** (on app lau
 
 ### Interstitial (full-screen on demand)
 
-Load by placement ID; when loaded, present from your view controller.
+Load by placement ID; when loaded, present from your view controller. Prefer the **protocol-based API** so your app depends only on `InterstitialAdProtocol`.
 
 ```swift
-let interstitial = InterstitialAd()
-interstitial.delegate = self
-interstitial.load(placementId: "your-interstitial-placement-id")
-// When delegate receives interstitialAdDidLoad(_:), show when appropriate:
-interstitial.show(from: self)
+var interstitialAd: InterstitialAdProtocol?
+interstitialAd = SDK.makeInterstitialAd()
+interstitialAd?.delegate = self
+interstitialAd?.load(placementId: "your-interstitial-placement-id")
+// When delegate receives interstitialAdDidLoad(_ ad: InterstitialAdProtocol), show when appropriate:
+interstitialAd?.show(from: self)
 ```
 
-Implement `InterstitialAdDelegate`: `interstitialAdDidLoad(_:)`, `interstitialAd(_:didFailWithError:)`, `interstitialAdDidShow(_:)`, `interstitialAdDidDismiss(_:)`, and optionally `interstitialAdDidReceiveClick(_:)`. If you call `show(from:)` before the ad has loaded, the delegate receives `SDKAdError.adNotReady`.
+You can also use `load(options: LoadOptions(placementId: "id"))` and `show(options: ShowOptions.from(self, onDismiss: { ... }), completion: { _ in })` for callbacks at show time. Implement `InterstitialAdDelegate`: `interstitialAdDidLoad(_:)`, `interstitialAd(_:didFailWithError:)`, `interstitialAdDidShow(_:)`, `interstitialAdDidDismiss(_:)`, and optionally `interstitialAdDidReceiveClick(_:)`. Delegate methods receive `InterstitialAdProtocol`. If you call `show(from:)` before the ad has loaded, the delegate receives `SDKAdError.adNotReady`.
 
 ### App Open (full-screen on launch / return to foreground)
 

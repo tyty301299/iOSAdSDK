@@ -55,4 +55,11 @@ public enum SDK {
         _current = nil
         lock.unlock()
     }
+
+    // MARK: - Factory (trả về protocol – app chỉ phụ thuộc InterstitialAdProtocol)
+
+    /// Tạo interstitial ad. App nên khai báo biến kiểu ``InterstitialAdProtocol`` và gán delegate.
+    public static func makeInterstitialAd() -> InterstitialAdProtocol {
+        InterstitialAd()
+    }
 }

@@ -448,11 +448,11 @@ private final class TestInterstitialDelegate: InterstitialAdDelegate {
         self.onClick = onClick
     }
 
-    func interstitialAdDidLoad(_ ad: InterstitialAd) { onLoad() }
-    func interstitialAd(_ ad: InterstitialAd, didFailWithError error: SDKAdError) { onFailure(error) }
-    func interstitialAdDidShow(_ ad: InterstitialAd) { onShow?() }
-    func interstitialAdDidDismiss(_ ad: InterstitialAd) { onDismiss?() }
-    func interstitialAdDidReceiveClick(_ ad: InterstitialAd) { onClick?() }
+    func interstitialAdDidLoad(_ ad: InterstitialAdProtocol) { onLoad() }
+    func interstitialAd(_ ad: InterstitialAdProtocol, didFailWithError error: SDKAdError) { onFailure(error) }
+    func interstitialAdDidShow(_ ad: InterstitialAdProtocol) { onShow?() }
+    func interstitialAdDidDismiss(_ ad: InterstitialAdProtocol) { onDismiss?() }
+    func interstitialAdDidReceiveClick(_ ad: InterstitialAdProtocol) { onClick?() }
 }
 
 private final class TestAppOpenDelegate: AppOpenAdDelegate {
