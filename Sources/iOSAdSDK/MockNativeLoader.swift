@@ -6,22 +6,22 @@ enum NativeAdDataMock {
     static let defaultNative = NativeAdData(
         headline: "Ad Title",
         body: "Ad description text for the native ad. Publishers render this in their own view.",
-        imageURL: "https://example.com/mock-native-image.png",
+        imageURL: "https://picsum.photos/600/400?random=4",
         ctaText: "Learn More",
         clickURL: "https://example.com/native-click",
-        iconURL: "https://example.com/mock-native-icon.png",
-        advertiserName: "Advertiser"
+        iconURL: "https://picsum.photos/100/100?random=5",
+        advertiserName: "Limo Services Inc."
     )
 
     /// Native banner: shorter headline, smaller image; same type, lighter content.
     static let defaultNativeBanner = NativeAdData(
-        headline: "Ad",
-        body: "Sponsored.",
-        imageURL: "https://example.com/mock-native-banner-thumb.png",
-        ctaText: "Learn More",
+        headline: "Check this out",
+        body: "Best deals in town.",
+        imageURL: "https://picsum.photos/300/150?random=6",
+        ctaText: "Get Now",
         clickURL: "https://example.com/native-banner-click",
         iconURL: nil,
-        advertiserName: nil
+        advertiserName: "DealFinder"
     )
 }
 

@@ -31,8 +31,7 @@ final class FormatDetailViewController: UIViewController {
     private var playableAd: PlayableAd?
 
     // Native data display
-    private var nativeHeadlineLabel: UILabel?
-    private var nativeBodyLabel: UILabel?
+    private var customNativeAdView: NativeAdView?
 
     init(format: AdFormatItem) {
         self.format = format
@@ -166,28 +165,22 @@ final class FormatDetailViewController: UIViewController {
             let ad = NativeAd()
             ad.delegate = self
             nativeAd = ad
-            let h = UILabel()
-            h.numberOfLines = 0
-            h.font = .boldSystemFont(ofSize: 18)
-            stack.addArrangedSubview(h)
-            nativeHeadlineLabel = h
-            let b = UILabel()
-            b.numberOfLines = 0
-            stack.addArrangedSubview(b)
-            nativeBodyLabel = b
+            
+            let nativeView = NativeAdView()
+            nativeView.translatesAutoresizingMaskIntoConstraints = false
+            stack.addArrangedSubview(nativeView)
+            self.customNativeAdView = nativeView
+            nativeView.isHidden = true // Show after load
         case .nativeBanner:
             let ad = NativeBannerAd()
             ad.delegate = self
             nativeBannerAd = ad
-            let h = UILabel()
-            h.numberOfLines = 0
-            h.font = .boldSystemFont(ofSize: 16)
-            stack.addArrangedSubview(h)
-            nativeHeadlineLabel = h
-            let b = UILabel()
-            b.numberOfLines = 0
-            stack.addArrangedSubview(b)
-            nativeBodyLabel = b
+            
+            let nativeView = NativeAdView()
+            nativeView.translatesAutoresizingMaskIntoConstraints = false
+            stack.addArrangedSubview(nativeView)
+            self.customNativeAdView = nativeView
+            nativeView.isHidden = true // Show after load
         case .inStreamVideo:
             let ad = InStreamVideoAd()
             ad.delegate = self
@@ -414,8 +407,8 @@ extension FormatDetailViewController: NativeAdDelegate {
     func nativeAdDidLoad(_ ad: NativeAd, data: NativeAdData) {
         setStatus("Native loaded.")
         showContent()
-        nativeHeadlineLabel?.text = data.headline
-        nativeBodyLabel?.text = data.body
+        customNativeAdView?.isHidden = false
+        customNativeAdView?.configure(with: data)
     }
     func nativeAd(_ ad: NativeAd, didFailWithError error: SDKAdError) {
         setStatus("Native failed: \(error).")
@@ -427,8 +420,8 @@ extension FormatDetailViewController: NativeBannerAdDelegate {
     func nativeBannerAdDidLoad(_ ad: NativeBannerAd, data: NativeAdData) {
         setStatus("Native Banner loaded.")
         showContent()
-        nativeHeadlineLabel?.text = data.headline
-        nativeBodyLabel?.text = data.body
+        customNativeAdView?.isHidden = false
+        customNativeAdView?.configure(with: data)
     }
     func nativeBannerAd(_ ad: NativeBannerAd, didFailWithError error: SDKAdError) {
         setStatus("Native Banner failed: \(error).")
@@ -494,3 +487,107 @@ extension FormatDetailViewController: GADFullScreenContentDelegate {
     }
 }
 
+
+
+/// A custom view in the SampleApp that demonstrates how to render NativeAdData.
+final class NativeAdView: UIView {
+    private let adBadge = UILabel()
+    private let headlineLabel = UILabel()
+    private let bodyLabel = UILabel()
+    private let ctaButton = UIButton(type: .system)
+    private let mainImageView = UIImageView()
+    private let advertiserLabel = UILabel()
+    
+    private var clickURL: String?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+
+    private func setupUI() {
+        backgroundColor = .systemBackground
+        layer.cornerRadius = 12
+        layer.masksToBounds = true
+        layer.borderColor = UIColor.systemGray4.cgColor
+        layer.borderWidth = 1
+        
+        adBadge.text = " Ad "
+        adBadge.font = .systemFont(ofSize: 10, weight: .bold)
+        adBadge.textColor = .white
+        adBadge.backgroundColor = .systemOrange
+        adBadge.layer.cornerRadius = 4
+        adBadge.layer.masksToBounds = true
+        adBadge.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(adBadge)
+        
+        headlineLabel.font = .boldSystemFont(ofSize: 18)
+        headlineLabel.numberOfLines = 2
+        
+        bodyLabel.font = .systemFont(ofSize: 14)
+        bodyLabel.textColor = .secondaryLabel
+        bodyLabel.numberOfLines = 0
+        
+        advertiserLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        advertiserLabel.textColor = .tertiaryLabel
+        
+        mainImageView.contentMode = .scaleAspectFill
+        mainImageView.clipsToBounds = true
+        mainImageView.backgroundColor = .systemGray6
+        mainImageView.layer.cornerRadius = 8
+        
+        ctaButton.backgroundColor = .systemBlue
+        ctaButton.setTitleColor(.white, for: .normal)
+        ctaButton.titleLabel?.font = .boldSystemFont(ofSize: 16)
+        ctaButton.layer.cornerRadius = 8
+        ctaButton.addTarget(self, action: #selector(didTapCTA), for: .touchUpInside)
+        
+        let stack = UIStackView(arrangedSubviews: [advertiserLabel, headlineLabel, mainImageView, bodyLabel, ctaButton])
+        stack.axis = .vertical
+        stack.spacing = 10
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        
+        NSLayoutConstraint.activate([
+            adBadge.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            adBadge.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+            
+            mainImageView.heightAnchor.constraint(equalTo: stack.widthAnchor, multiplier: 0.6),
+            ctaButton.heightAnchor.constraint(equalToConstant: 44)
+        ])
+    }
+
+    func configure(with data: NativeAdData) {
+        headlineLabel.text = data.headline
+        bodyLabel.text = data.body
+        advertiserLabel.text = data.advertiserName ?? "Sponsored"
+        ctaButton.setTitle(data.ctaText, for: .normal)
+        self.clickURL = data.clickURL
+        
+        // Simple image loader for demonstration
+        if let url = URL(string: data.imageURL) {
+            URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+                if let data = data, let image = UIImage(data: data) {
+                    DispatchQueue.main.async {
+                        self?.mainImageView.image = image
+                    }
+                }
+            }.resume()
+        }
+    }
+
+    @objc private func didTapCTA() {
+        guard let urlString = clickURL, let url = URL(string: urlString) else { return }
+        UIApplication.shared.open(url)
+    }
+}

@@ -24,8 +24,20 @@ final class FullScreenAdViewModel {
     func load(placementId: String) {
         guard !isLoading else { return }
         isLoading = true
+        
+        var hasResponded = false
+        let timeoutWorkItem = DispatchWorkItem { [weak self] in
+            guard let self = self, !hasResponded else { return }
+            hasResponded = true
+            self.isLoading = false
+            self.onLoadFailure(.timeout)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: timeoutWorkItem)
+
         loadFullScreenAdUseCase.execute(placementId: placementId) { [weak self] result in
-            guard let self = self else { return }
+            guard let self = self, !hasResponded else { return }
+            hasResponded = true
+            timeoutWorkItem.cancel()
             self.isLoading = false
             switch result {
             case .success(let payload):

@@ -7,7 +7,20 @@ public final class NativeBannerAd {
     /// Delegate for load success (with data) or failure. Weak reference.
     public weak var delegate: NativeBannerAdDelegate?
 
-    private var isLoading = false
+    private lazy var viewModel: NativeAdViewModel = {
+        NativeAdViewModel(
+            loadNativeAdUseCase: NativeAdRepository(),
+            isBannerVariant: true,
+            onLoadSuccess: { [weak self] data in
+                guard let self = self else { return }
+                self.delegate?.nativeBannerAdDidLoad(self, data: data)
+            },
+            onLoadFailure: { [weak self] error in
+                guard let self = self else { return }
+                self.delegate?.nativeBannerAd(self, didFailWithError: error)
+            }
+        )
+    }()
 
     public init() {}
 
@@ -15,17 +28,6 @@ public final class NativeBannerAd {
     /// On failure, delegate receives `nativeBannerAd(_:didFailWithError:)`. App is responsible for rendering the data.
     /// - Parameter placementId: Placement ID from your configured list.
     public func load(placementId: String) {
-        guard !isLoading else { return }
-        isLoading = true
-        NativePipeline.validateAndLoadNativeBanner(placementId: placementId) { [weak self] result in
-            guard let self = self else { return }
-            self.isLoading = false
-            switch result {
-            case .success(let data):
-                self.delegate?.nativeBannerAdDidLoad(self, data: data)
-            case .failure(let error):
-                self.delegate?.nativeBannerAd(self, didFailWithError: error)
-            }
-        }
+        viewModel.load(placementId: placementId)
     }
 }

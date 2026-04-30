@@ -8,7 +8,7 @@ struct MockAdPayload {
     let height: Int
 
     static let defaultBanner = MockAdPayload(
-        imageURL: "https://example.com/mock-banner.png",
+        imageURL: "https://picsum.photos/320/50?random=1",
         clickURL: "https://example.com/click",
         width: 320,
         height: 50
@@ -16,7 +16,7 @@ struct MockAdPayload {
 
     /// MREC (300×250) mock payload.
     static let defaultMREC = MockAdPayload(
-        imageURL: "https://example.com/mock-mrec.png",
+        imageURL: "https://picsum.photos/300/250?random=2",
         clickURL: "https://example.com/click",
         width: 300,
         height: 250
@@ -24,7 +24,7 @@ struct MockAdPayload {
 
     /// Full-screen (interstitial/app open) mock payload. Same shape as display payload.
     static let defaultFullScreen = MockAdPayload(
-        imageURL: "https://example.com/mock-interstitial.png",
+        imageURL: "https://picsum.photos/390/844?random=3",
         clickURL: "https://example.com/click",
         width: 768,
         height: 1024

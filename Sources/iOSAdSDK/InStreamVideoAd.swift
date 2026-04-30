@@ -7,34 +7,33 @@ public final class InStreamVideoAd {
     /// Delegate for load, playback start, complete, and skip. Weak reference.
     public weak var delegate: InStreamVideoAdDelegate?
 
-    private var loadedPayload: InStreamVideoAdPayload?
-    private var isLoading = false
+    private lazy var viewModel: InStreamVideoAdViewModel = {
+        InStreamVideoAdViewModel(
+            loadInStreamVideoAdUseCase: InStreamVideoAdRepository(),
+            onLoadSuccess: { [weak self] in
+                guard let self = self else { return }
+                self.delegate?.inStreamVideoAdDidLoad(self)
+            },
+            onLoadFailure: { [weak self] error in
+                guard let self = self else { return }
+                self.delegate?.inStreamVideoAd(self, didFailWithError: error)
+            }
+        )
+    }()
 
     public init() {}
 
     /// Loads an in-stream video for the given placement. Success/failure via ``InStreamVideoAdDelegate``.
     /// - Parameter placementId: Placement ID from your configured list.
     public func load(placementId: String) {
-        guard !isLoading else { return }
-        isLoading = true
-        InStreamVideoPipeline.validateAndLoad(placementId: placementId) { [weak self] result in
-            guard let self = self else { return }
-            self.isLoading = false
-            switch result {
-            case .success(let payload):
-                self.loadedPayload = payload
-                self.delegate?.inStreamVideoAdDidLoad(self)
-            case .failure(let error):
-                self.delegate?.inStreamVideoAd(self, didFailWithError: error)
-            }
-        }
+        viewModel.load(placementId: placementId)
     }
 
     /// Presents the loaded in-stream video modally. If not loaded, calls delegate with ``SDKAdError/adNotReady``.
     /// Skip button enables after payload's skipAfterSeconds; Complete button or mock duration triggers didComplete.
     /// - Parameter viewController: View controller to present from.
     public func show(from viewController: UIViewController) {
-        guard let payload = loadedPayload else {
+        guard let payload = viewModel.loadedPayload else {
             delegate?.inStreamVideoAd(self, didFailWithError: .adNotReady)
             return
         }
@@ -45,12 +44,12 @@ public final class InStreamVideoAd {
             },
             onComplete: { [weak self] in
                 guard let self = self else { return }
-                self.loadedPayload = nil
+                self.viewModel.clearPayload()
                 self.delegate?.inStreamVideoAdDidComplete(self)
             },
             onSkip: { [weak self] in
                 guard let self = self else { return }
-                self.loadedPayload = nil
+                self.viewModel.clearPayload()
                 self.delegate?.inStreamVideoAdDidSkip(self)
             }
         )

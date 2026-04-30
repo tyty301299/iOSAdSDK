@@ -10,6 +10,7 @@ let package = Package(
     products: [
         .library(
             name: "iOSAdSDK",
+            type: .dynamic,
             targets: ["iOSAdSDK"]
         ),
     ],

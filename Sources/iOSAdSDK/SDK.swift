@@ -14,11 +14,12 @@ public enum SDK {
         return _current
     }
 
-    /// Configures the SDK. Call once after ATT and consent are collected.
+    /// Configures the SDK. Automatically prompts for ATT and UMP Consent if needed.
     /// - Parameters:
     ///   - appId: Your application ID (required).
     ///   - placementIds: Ad placement/unit IDs (required, non-empty).
-    ///   - attStatus: App Tracking Transparency authorization status.
+    ///   - viewController: Optional view controller to present privacy forms.
+    ///   - attStatus: (Deprecated) App Tracking Transparency status, kept for backward compatibility.
     ///   - consentString: Optional GDPR/TCF or CCPA consent string.
     ///   - baseURL: Optional backend base URL; nil uses default placeholder.
     ///   - verbose: Enable verbose logging.
@@ -26,26 +27,35 @@ public enum SDK {
     public static func configure(
         appId: String,
         placementIds: [String],
-        attStatus: ATTStatus,
+        viewController: AnyObject? = nil,
+        attStatus: ATTStatus = .notDetermined,
         consentString: String? = nil,
         baseURL: String? = nil,
         verbose: Bool = false,
         completion: ((Bool) -> Void)? = nil
     ) {
-        let config = SDKConfiguration(
-            appId: appId,
-            placementIds: placementIds,
-            attStatus: attStatus,
-            consentString: consentString,
-            baseURL: baseURL,
-            verbose: verbose
-        )
-        let valid = config.appId.count > 0 && !config.placementIds.isEmpty
-        lock.lock()
-        if valid { _current = config }
-        lock.unlock()
-        DispatchQueue.main.async {
-            completion?(valid)
+        let privacyManager = PrivacyManager()
+        privacyManager.execute(from: viewController) { privacyReady in
+            guard privacyReady else {
+                DispatchQueue.main.async { completion?(false) }
+                return
+            }
+            
+            let config = SDKConfiguration(
+                appId: appId,
+                placementIds: placementIds,
+                attStatus: attStatus,
+                consentString: consentString,
+                baseURL: baseURL,
+                verbose: verbose
+            )
+            let valid = config.appId.count > 0 && !config.placementIds.isEmpty
+            lock.lock()
+            if valid { _current = config }
+            lock.unlock()
+            DispatchQueue.main.async {
+                completion?(valid)
+            }
         }
     }
 
